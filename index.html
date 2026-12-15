@@ -221,6 +221,32 @@ header{background:linear-gradient(135deg,#0EA5E9 0%,#0284C7 50%,#0369A1 100%);he
 .empty .ic{font-size:40px;margin-bottom:9px}
 .empty h3{font-size:.92rem;font-weight:800;color:var(--text);margin-bottom:4px}
 .empty p{font-size:.78rem;font-weight:600}
+/* where to find the drug */
+.findbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin:4px 0 2px;
+  background:linear-gradient(135deg,#059669,#047857);color:#fff;border:none;border-radius:13px;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:.92rem;font-weight:900;box-shadow:0 3px 12px rgba(5,150,105,.28)}
+.nearbtn{display:flex;width:100%;max-width:340px;margin:12px auto 0}
+.findbtn:focus-visible,.fs-b:focus-visible,.fs-x:focus-visible{outline:3px solid #0284C7;outline-offset:2px}
+#fsheet{position:fixed;inset:0;z-index:500;display:none;align-items:flex-end;justify-content:center;background:rgba(15,35,64,.5)}
+#fsheet.on{display:flex}
+.fs-in{background:var(--white);width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow-y:auto;position:relative;
+  border-radius:20px 20px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}
+.fs-x{position:absolute;left:12px;top:12px;width:44px;height:44px;border:none;border-radius:12px;background:#EEF3FA;
+  color:var(--text2);font-size:17px;font-weight:900;cursor:pointer}
+.fs-t{font-size:1.08rem;font-weight:900;color:#0C4A6E;padding-left:54px;line-height:1.5}
+.fs-d{font-size:.86rem;font-weight:800;color:var(--text);margin-top:4px;padding-left:54px;unicode-bidi:plaintext;text-align:right}
+.fs-n{background:var(--abg);border:1.5px solid var(--abd);color:#92400E;border-radius:11px;padding:9px 12px;margin:12px 0;
+  font-size:.8rem;font-weight:700;line-height:1.7}
+.fs-h{font-size:.84rem;font-weight:900;color:var(--navy);margin:15px 0 7px}
+.fs-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fs-b{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 10px;text-align:center;text-decoration:none;
+  background:#EFF6FF;border:1.5px solid var(--border);border-radius:12px;color:#075985;cursor:pointer;
+  font-family:'Cairo',sans-serif;font-size:.83rem;font-weight:800;line-height:1.4}
+.fs-b.main{grid-column:1/-1;background:#0284C7;border-color:#0284C7;color:#fff;font-size:.92rem}
+.fs-b.wa{background:#E7F8EE;border-color:#A7F3D0;color:#065F46}
+.fs-m{background:#F5F8FD;border:1.5px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;
+  font-size:.82rem;font-weight:700;line-height:1.8;white-space:pre-line;unicode-bidi:plaintext}
+@media(min-width:640px){#fsheet{align-items:center}.fs-in{border-radius:20px}}
 mark{background:#DBEAFE;color:var(--blue);border-radius:3px;padding:0 2px;font-weight:900}
 @media(max-width:600px){
   header,.hero,.ribbon,#rw,.tblsec{padding-left:14px;padding-right:14px}
@@ -279,6 +305,7 @@ mark{background:#DBEAFE;color:var(--blue);border-radius:3px;padding:0 2px;font-w
       <button class="mbtn" data-m="cls" onclick="setMode('cls')">📋 التصنيف</button>
       <button class="mbtn" data-m="all" onclick="setMode('all')">🌐 بحث شامل</button>
     </div>
+    <button type="button" class="findbtn nearbtn" onclick="openFind(null)">📍 صيدليات قريبة مني</button>
   </div>
 </div>
 
@@ -311,6 +338,38 @@ mark{background:#DBEAFE;color:var(--blue);border-radius:3px;padding:0 2px;font-w
       <div class="pgbtns">
         <button class="pgb" id="pgprev" onclick="pgM(-1)">&#8592; السابق</button>
         <button class="pgb" id="pgnext" onclick="pgM(1)">التالي &#8594;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fs-t" onclick="if(event.target===this)closeFind()">
+  <div class="fs-in">
+    <button type="button" class="fs-x" id="fs-x" onclick="closeFind()" aria-label="إغلاق">&#10005;</button>
+    <div class="fs-t" id="fs-t"></div>
+    <div class="fs-d" id="fs-d"></div>
+    <div class="fs-n" id="fs-n"></div>
+    <div class="fs-g">
+      <a class="fs-b main" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9">📍 الصيدليات القريبة على الخريطة</a>
+      <a class="fs-b" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9%2024%20%D8%B3%D8%A7%D8%B9%D8%A9">🌙 صيدليات 24 ساعة</a>
+      <a class="fs-b" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&amp;query=%D8%B5%D9%8A%D8%AF%D9%84%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A5%D8%B3%D8%B9%D8%A7%D9%81">🚑 صيدلية الإسعاف</a>
+    </div>
+    <div id="fs-drug">
+      <div class="fs-h">اسأل الصيدلية</div>
+      <div class="fs-m" id="fs-m"></div>
+      <div class="fs-g">
+        <a class="fs-b wa" id="fs-wa" target="_blank" rel="noopener noreferrer" href="#">💬 إرسال بواتساب</a>
+        <button type="button" class="fs-b" id="fs-cp" onclick="copyAsk()">📋 نسخ السؤال</button>
+      </div>
+      <div class="fs-h">ابحث في الصيدليات الإلكترونية</div>
+      <div class="fs-g">
+        <a class="fs-b" id="fs-chefaa" target="_blank" rel="noopener noreferrer" href="#">شفاء Chefaa</a>
+        <a class="fs-b" id="fs-vez" target="_blank" rel="noopener noreferrer" href="#">فيزيتا Vezeeta</a>
+      </div>
+      <div class="fs-h">الدواء ناقص؟ هيئة الدواء المصرية</div>
+      <div class="fs-g">
+        <a class="fs-b" href="tel:15301">📞 اتصل 15301</a>
+        <a class="fs-b" id="fs-eda" target="_blank" rel="noopener noreferrer" href="https://edaegypt.gov.eg/en/about-us/home-page-services/home-page-services/inquire-about-the-availability-of-pharmaceutical-products/">🏛️ خدمة توافر الأدوية</a>
       </div>
     </div>
   </div>
@@ -541,6 +600,7 @@ function selD(idx){
     +'<div class="dcel"><label>طريق الإعطاء</label><span>'+(d.rte||'—')+'</span></div>'
     +'<div class="dcel"><label>الحجم / الوحدة</label><span>'+(d.sz?d.sz+' '+d.un:'—')+'</span></div>'
     +'</div>'
+    +'<button type="button" class="findbtn" onclick="openFind(sel)">📍 أين أجد هذا الدواء؟</button>'
     +'<div class="alts"><h3>🔄 البدائل المتاحة في السوق</h3>'
     +'<div class="atabs">'
     +'<button class="atab on" onclick="shAlt(\'gen\')">نفس المادة الفعالة<span class="acnt">'+cG+'</span></button>'
@@ -567,6 +627,42 @@ function shAlt(type){
   }).join('');
 }
 function clDet(){sid('dp').style.display='none';sel=null}
+
+// ── where to find the drug ──
+// No public source shows live pharmacy stock in Egypt, so nothing here claims that a drug is in stock.
+let fsBack=null;
+function cleanName(en){return String(en||'').replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim()}
+function askText(d){
+  return 'السلام عليكم، هل يتوفر لديكم هذا الدواء؟\n'+cleanName(d.en)+'\nوكم سعره؟ شكرًا.';
+}
+function openFind(d){
+  const box=sid('fsheet');fsBack=document.activeElement;
+  sid('fs-t').textContent=d?'أين أجد هذا الدواء؟':'صيدليات قريبة مني';
+  sid('fs-d').textContent=d?cleanName(d.en):'';
+  sid('fs-n').textContent=!d?'مواعيد العمل على الخريطة قد لا تكون دقيقة. اتصل بالصيدلية قبل الذهاب.'
+    :isUnavail(d)?'⚠️ هذا الدواء مسجّل هنا كغير متاح. اسأل هيئة الدواء أولًا، أو راجع البدائل مع طبيبك.'
+    :'لا يوجد مصدر عام يعرض مخزون الصيدليات لحظيًا. اتصل بالصيدلية للتأكد قبل الذهاب.';
+  sid('fs-drug').style.display=d?'block':'none';
+  if(d){
+    const q=cleanName(d.en),msg=askText(d);
+    sid('fs-m').textContent=msg;
+    sid('fs-wa').href='https://wa.me/?text='+encodeURIComponent(msg);
+    sid('fs-chefaa').href='https://www.google.com/search?q='+encodeURIComponent('site:chefaa.com '+q);
+    sid('fs-vez').href='https://www.google.com/search?q='+encodeURIComponent('site:vezeeta.com pharmacy '+q);
+    sid('fs-cp').textContent='📋 نسخ السؤال';
+  }
+  box.classList.add('on');document.body.style.overflow='hidden';sid('fs-x').focus();
+}
+function closeFind(){
+  sid('fsheet').classList.remove('on');document.body.style.overflow='';
+  if(fsBack&&fsBack.focus)fsBack.focus();
+}
+function copyAsk(){
+  const t=sid('fs-m').textContent,b=sid('fs-cp');
+  const ok=()=>{b.textContent='✅ تم النسخ'},no=()=>{b.textContent='اضغط مطولًا على النص لنسخه'};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sid('fsheet').classList.contains('on'))closeFind()});
 
 // ── input events ──
 const SI=sid('si');
